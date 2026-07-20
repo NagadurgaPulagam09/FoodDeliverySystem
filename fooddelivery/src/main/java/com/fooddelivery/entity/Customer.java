@@ -1,9 +1,19 @@
 package com.fooddelivery.entity;
 
-import jakarta.persistence.*;
+
+
 import com.fooddelivery.enums.Role;
+
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import com.fasterxml.jackson.annotation.*;
+
+
 
 @Entity
 @Table(name="customers")
@@ -14,16 +24,27 @@ public class Customer {
     private Integer customerId;
 
     @Column(nullable=false)
+    @NotBlank(message = "Customer name is required")
     private String customerName;
-
+    
     @Column(nullable=false, unique=true)
+    
+    @NotBlank(message = "Email is required")
+    @Email(message = "Enter a valid email")
     private String email;
-
+    
+    @Pattern(regexp = "^[0-9]{10}$",
+    message = "Phone number must contain exactly 10 digits")
     private String phone;
-
-    private String address;
-
+    
+    @NotBlank(message = "Address is required")
+    private String address; 
+    
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @NotBlank(message = "Password is required")
+    @Size(min = 6, message = "Password must contain at least 6 characters")
     private String password;
+
     
     @Enumerated(EnumType.STRING)
     private Role role = Role.CUSTOMER;
@@ -77,6 +98,13 @@ public class Customer {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
     }
     
 }

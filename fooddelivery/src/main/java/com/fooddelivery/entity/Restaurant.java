@@ -1,6 +1,7 @@
 package com.fooddelivery.entity;
 
 import java.time.LocalDateTime;
+
 import java.util.List;
 
 import org.hibernate.annotations.CreationTimestamp;
@@ -16,6 +17,8 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+
+
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
@@ -64,12 +67,16 @@ public class Restaurant {
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    @JsonIgnore
+    
     @JsonManagedReference
     @OneToMany(mappedBy = "restaurant",
                cascade = CascadeType.ALL,
                orphanRemoval = true)
     private List<Menu> menuList;
+    
+    @OneToMany(mappedBy = "restaurant")
+    @JsonIgnore
+    private List<Food> foods;
 
     // Default Constructor
     public Restaurant() {
@@ -171,5 +178,12 @@ public class Restaurant {
 
     public void setMenuList(List<Menu> menuList) {
         this.menuList = menuList;
+    }
+    public List<Food> getFoods() {
+        return foods;
+    }
+
+    public void setFoods(List<Food> foods) {
+        this.foods = foods;
     }
 }

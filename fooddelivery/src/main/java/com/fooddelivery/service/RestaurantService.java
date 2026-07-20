@@ -20,6 +20,39 @@ public class RestaurantService {
 	public List<Restaurant> getAllRestaurants() {
         return restaurantRepository.findAll();
     }
+	
+	public Restaurant updateRestaurant(Integer id, Restaurant updatedRestaurant) {
+
+	    Restaurant restaurant = restaurantRepository.findById(id).orElse(null);
+
+	    if (restaurant == null) {
+	        return null;
+	    }
+
+	    restaurant.setRestaurantName(updatedRestaurant.getRestaurantName());
+	    restaurant.setOwnerName(updatedRestaurant.getOwnerName());
+	    restaurant.setEmail(updatedRestaurant.getEmail());
+	    restaurant.setPhone(updatedRestaurant.getPhone());
+	    restaurant.setAddress(updatedRestaurant.getAddress());
+	    restaurant.setCuisineType(updatedRestaurant.getCuisineType());
+	    restaurant.setImageUrl(updatedRestaurant.getImageUrl());
+	    restaurant.setIsActive(updatedRestaurant.getIsActive());
+
+	    return restaurantRepository.save(restaurant);
+	}
+	
+	public Restaurant toggleRestaurantStatus(Integer id) {
+
+	    Restaurant restaurant = restaurantRepository.findById(id).orElse(null);
+
+	    if (restaurant == null) {
+	        return null;
+	    }
+
+	    restaurant.setIsActive(!restaurant.getIsActive());
+
+	    return restaurantRepository.save(restaurant);
+	}
 
     // Get Restaurant By Id
     public Restaurant getRestaurantById(Integer id) {
@@ -28,6 +61,10 @@ public class RestaurantService {
     }
     public void deleteRestaurant(Integer id) {
         restaurantRepository.deleteById(id);
+    }
+    
+    public List<Restaurant> getActiveRestaurants() {
+        return restaurantRepository.findByIsActiveTrue();
     }
 
 }

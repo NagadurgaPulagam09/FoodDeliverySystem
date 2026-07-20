@@ -5,53 +5,87 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import com.fooddelivery.entity.Restaurant;
 import com.fooddelivery.entity.Review;
+import com.fooddelivery.repository.RestaurantRepository;
+import com.fooddelivery.repository.ReviewRepository;
 import com.fooddelivery.service.ReviewService;
 
 @RestController
 @RequestMapping("/review")
-
 public class ReviewController {
-	
-	@Autowired
+
+    @Autowired
     private ReviewService reviewService;
+
+    @Autowired
+    private ReviewRepository reviewRepository;
+
+    @Autowired
+    private RestaurantRepository restaurantRepository;
+
+    // -------------------- Add Review --------------------
 
     @PostMapping("/add")
     public Review addReview(@RequestBody Review review) {
 
-    	if (review.getCustomer() != null) {
-            System.out.println("Customer Id = " + review.getCustomer().getCustomerId());
-        } else {
-            System.out.println("Customer is NULL");
-        }
+        Review savedReview = reviewService.saveReview(review);
 
-        if (review.getRestaurant() != null) {
-            System.out.println("Restaurant Id = " + review.getRestaurant().getRestaurantId());
-        } else {
-            System.out.println("Restaurant is NULL");
-        }
+        Restaurant restaurant = savedReview.getRestaurant();
 
-        System.out.println("Rating = " + review.getRating());
-        System.out.println("Comment = " + review.getComment());
+        List<Review> reviews = reviewRepository.findByRestaurant(restaurant);
 
-        return reviewService.saveReview(review);
+        double average = reviews.stream()
+                .mapToDouble(Review::getRating)
+                .average()
+                .orElse(0);
+
+        restaurant.setRating(average);
+
+        restaurantRepository.save(restaurant);
+
+        return savedReview;
     }
+
+    
+    
+
+    // -------------------- Get All Reviews --------------------
 
     @GetMapping("/all")
     public List<Review> getAllReviews() {
         return reviewService.getAllReviews();
     }
 
+    // -------------------- Get Review By Id --------------------
+
     @GetMapping("/{id}")
     public Review getReviewById(@PathVariable Integer id) {
         return reviewService.getReviewById(id);
     }
 
+    // -------------------- Get Reviews By Restaurant --------------------
+
+    @GetMapping("/restaurant/{restaurantId}")
+    public List<Review> getReviewsByRestaurant(@PathVariable Integer restaurantId) {
+
+        Restaurant restaurant = restaurantRepository.findById(restaurantId).orElse(null);
+
+        if (restaurant == null) {
+            return List.of();
+        }
+
+        return reviewRepository.findByRestaurant(restaurant);
+    }
+
+    // -------------------- Delete Review --------------------
+
     @DeleteMapping("/delete/{id}")
     public String deleteReview(@PathVariable Integer id) {
+
         reviewService.deleteReview(id);
+
         return "Review Deleted Successfully";
     }
+
 }
-
-
