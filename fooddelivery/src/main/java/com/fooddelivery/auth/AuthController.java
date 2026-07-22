@@ -26,25 +26,37 @@ public class AuthController {
     @PostMapping("/login")
     public LoginResponse login(@RequestBody LoginRequest request) {
 
-        Customer customer = customerRepository.findByEmail(request.getEmail());
-        
-        
-        System.out.println("Email: " + request.getEmail());
-        System.out.println("Entered Password: " + request.getPassword());
-        System.out.println("DB Password: " + customer.getPassword());
-        System.out.println("Password Match: " +
-                passwordEncoder.matches(request.getPassword(), customer.getPassword()));
-        System.out.println("Role: " + customer.getRole());
-        System.out.println("Entered Password: " + request.getPassword());
-        System.out.println("Password Match: " + passwordEncoder.matches(request.getPassword(), customer.getPassword()));
+        System.out.println("Login email received: [" + request.getEmail() + "]");
 
-        
+        Customer customer =
+                customerRepository.findByEmail(request.getEmail());
 
-        if (!passwordEncoder.matches(request.getPassword(), customer.getPassword())) {
-            return new LoginResponse(null, "Invalid Password", null,null);
+        if (customer == null) {
+            System.out.println("CUSTOMER NOT FOUND");
+            return new LoginResponse(
+                    null,
+                    "Customer not found",
+                    null,
+                    null
+            );
         }
 
-        String token = jwtUtil.generateToken(customer.getEmail());
+        System.out.println("Customer found: " + customer.getEmail());
+
+        if (!passwordEncoder.matches(
+                request.getPassword(),
+                customer.getPassword())) {
+
+            return new LoginResponse(
+                    null,
+                    "Invalid Password",
+                    null,
+                    null
+            );
+        }
+
+        String token =
+                jwtUtil.generateToken(customer.getEmail());
 
         return new LoginResponse(
                 token,
