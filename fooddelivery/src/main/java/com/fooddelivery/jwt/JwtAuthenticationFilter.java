@@ -71,7 +71,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 System.out.println("Authorities = " + userDetails.getAuthorities());
 
-                System.out.println("Authentication Success");
+                
                 
                 
                 System.out.println(SecurityContextHolder.getContext().getAuthentication().getAuthorities());

@@ -27,7 +27,7 @@ public class CustomerController {
         System.out.println("Email = " + customer.getEmail());
         System.out.println("Phone = " + customer.getPhone());
         System.out.println("Address = " + customer.getAddress());
-        System.out.println("Password = " + customer.getPassword());
+        
         return customerService.saveCustomer(customer);
     }
 

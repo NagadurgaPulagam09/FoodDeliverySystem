@@ -18,14 +18,12 @@ public class CustomerService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    // Register Customer
     public Customer saveCustomer(Customer customer) {
-
-        customer.setPassword(passwordEncoder.encode(customer.getPassword()));
-
+        customer.setPassword(
+            passwordEncoder.encode(customer.getPassword())
+        );
         return customerRepository.save(customer);
     }
-
     // Get All Customers
     public List<Customer> getAllCustomers() {
         return customerRepository.findAll();
