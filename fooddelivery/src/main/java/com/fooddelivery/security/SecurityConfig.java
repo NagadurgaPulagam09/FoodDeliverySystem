@@ -36,42 +36,22 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
 
                     // Public APIs
-                    .requestMatchers("/auth/login", "/customer/add").permitAll()
-                    
+                    .requestMatchers("/auth/**").permitAll()
 
-                    // ADMIN APIs
-                    .requestMatchers("/restaurant/add").hasAuthority("ADMIN")
-                    .requestMatchers("/restaurant/delete/**").hasAuthority("ADMIN")
-                    .requestMatchers("/restaurant/toggle-status/**").hasAuthority("ADMIN")
-                    .requestMatchers("/restaurant/active").authenticated()
-                    .requestMatchers("/restaurant/active").hasAnyAuthority("CUSTOMER", "ADMIN")
-                    
+                    // Development Testing APIs
+                    .requestMatchers("/restaurant/**").permitAll()
+                    .requestMatchers("/food/**").permitAll()
+                    .requestMatchers("/menu/**").permitAll()
+                    .requestMatchers("/customer/**").permitAll()
+                    .requestMatchers("/cart/**").permitAll()
+                    .requestMatchers("/order/**").permitAll()
+                    .requestMatchers("/payment/**").permitAll()
+                    .requestMatchers("/delivery/**").permitAll()
+                    .requestMatchers("/review/**").permitAll()
 
-                    // CUSTOMER APIs
-                    .requestMatchers("/food/**").authenticated()
-                    .requestMatchers("/cart/**").hasAuthority("CUSTOMER")
-                    .requestMatchers("/restaurant/update/**").hasAuthority("ADMIN")
-                    .requestMatchers("/order/all").hasAuthority("ADMIN")
-
-                    .requestMatchers("/order/customer/**").hasAuthority("CUSTOMER")
-
-                    .requestMatchers("/order/add").hasAuthority("CUSTOMER")
-                    .requestMatchers("/review/**").hasAuthority("CUSTOMER")
-                    .requestMatchers("/dashboard").hasAuthority("ADMIN")
-                    .requestMatchers("/order/place/**").hasAuthority("CUSTOMER")
-                    .requestMatchers("/order/status/**").hasAuthority("ADMIN")
-                    .requestMatchers("/review/all").hasAuthority("ADMIN")
-                    .requestMatchers("/review/delete/**").hasAuthority("ADMIN")
-                    .requestMatchers("/customer/update/**").hasAuthority("CUSTOMER")
-                    .requestMatchers("/customer/*").authenticated()
-                    .requestMatchers("/order/cancel/**").hasAuthority("CUSTOMER")
-                    
-                    
-                    
-
-                    // All other APIs
+                    // Everything else
                     .anyRequest().authenticated()
-                    
+
             );
 
         if (authenticationProvider != null) {
@@ -84,31 +64,7 @@ public class SecurityConfig {
         );
 
         return http.build();
-    }
-
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-
-        CorsConfiguration configuration = new CorsConfiguration();
-
-        configuration.setAllowedOrigins(
-                Arrays.asList("http://localhost:5173"));
-
-        configuration.setAllowedMethods(
-                Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-
-        configuration.setAllowedHeaders(
-                Arrays.asList("*"));
-
-        configuration.setAllowCredentials(true);
-
-        UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
-
-        source.registerCorsConfiguration("/**", configuration);
-
-        return source;
-    }
+    }    
 }
 
 
