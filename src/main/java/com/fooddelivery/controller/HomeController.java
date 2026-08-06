@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 
-public class Homecontroller {
+public class HomeController {
 	
 	@GetMapping("/")
     public String home() {

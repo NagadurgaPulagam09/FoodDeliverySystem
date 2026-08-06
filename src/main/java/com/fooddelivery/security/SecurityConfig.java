@@ -1,7 +1,6 @@
 package com.fooddelivery.security;
 
 import java.util.Arrays;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -35,10 +34,9 @@ public class SecurityConfig {
                     session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
 
-                    // Public APIs
-                    .requestMatchers("/auth/**").permitAll()
+                    .requestMatchers("/").permitAll()
 
-                    // Development Testing APIs
+                    .requestMatchers("/auth/**").permitAll()
                     .requestMatchers("/restaurant/**").permitAll()
                     .requestMatchers("/food/**").permitAll()
                     .requestMatchers("/menu/**").permitAll()
@@ -49,9 +47,7 @@ public class SecurityConfig {
                     .requestMatchers("/delivery/**").permitAll()
                     .requestMatchers("/review/**").permitAll()
 
-                    // Everything else
                     .anyRequest().authenticated()
-
             );
 
         if (authenticationProvider != null) {
