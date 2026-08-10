@@ -1,6 +1,7 @@
 package com.fooddelivery.security;
 
 import java.util.Arrays;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,26 +29,32 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
-            .cors(cors -> {})
+            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
+
             .sessionManagement(session ->
-                    session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
             .authorizeHttpRequests(auth -> auth
 
-                    .requestMatchers("/").permitAll()
+                // Home
+                .requestMatchers("/").permitAll()
 
-                    .requestMatchers("/auth/**").permitAll()
-                    .requestMatchers("/restaurant/**").permitAll()
-                    .requestMatchers("/food/**").permitAll()
-                    .requestMatchers("/menu/**").permitAll()
-                    .requestMatchers("/customer/**").permitAll()
-                    .requestMatchers("/cart/**").permitAll()
-                    .requestMatchers("/order/**").permitAll()
-                    .requestMatchers("/payment/**").permitAll()
-                    .requestMatchers("/delivery/**").permitAll()
-                    .requestMatchers("/review/**").permitAll()
+                // Authentication
+                .requestMatchers("/auth/**").permitAll()
 
-                    .anyRequest().authenticated()
+                // Development APIs
+                .requestMatchers("/restaurant/**").permitAll()
+                .requestMatchers("/food/**").permitAll()
+                .requestMatchers("/menu/**").permitAll()
+                .requestMatchers("/customer/**").permitAll()
+                .requestMatchers("/cart/**").permitAll()
+                .requestMatchers("/order/**").permitAll()
+                .requestMatchers("/payment/**").permitAll()
+                .requestMatchers("/delivery/**").permitAll()
+                .requestMatchers("/review/**").permitAll()
+
+                .anyRequest().authenticated()
             );
 
         if (authenticationProvider != null) {
@@ -55,12 +62,50 @@ public class SecurityConfig {
         }
 
         http.addFilterBefore(
-                jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter.class
+            jwtAuthenticationFilter,
+            UsernamePasswordAuthenticationFilter.class
         );
 
         return http.build();
-    }    
+    }
+
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        configuration.setAllowedOrigins(Arrays.asList(
+            "http://localhost:5175",
+            "http://localhost:3000"
+        ));
+
+        configuration.setAllowedMethods(Arrays.asList(
+            "GET",
+            "POST",
+            "PUT",
+            "DELETE",
+            "PATCH",
+            "OPTIONS"
+        ));
+
+        configuration.setAllowedHeaders(Arrays.asList(
+            "Authorization",
+            "Content-Type",
+            "Accept",
+            "Origin",
+            "X-Requested-With"
+        ));
+
+        configuration.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source =
+            new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration("/**", configuration);
+
+        return source;
+    }
 }
 
 
